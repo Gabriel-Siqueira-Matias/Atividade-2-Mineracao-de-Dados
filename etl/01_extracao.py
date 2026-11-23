@@ -117,7 +117,6 @@ def extrai_mysql(qa):
         linhas_lidas = 0
 
         # Lê a tabela do banco relacional de forma paginada/em blocos (LOTE)
-        # Como a consulta possui apenas 1 comando SQL e < 90 caracteres, mantemos em linha única
         for chunk in pd.read_sql(text(f"SELECT * FROM {tabela}"), eng, chunksize=LOTE):
             linhas_lidas += len(chunk)
             nome_destino = f"legado_{tabela.lower()}"
@@ -164,7 +163,6 @@ def extrai_postgres(qa):
         linhas_lidas = 0
 
         # Efetua a leitura particionada por lotes para mitigar consumo excessivo de memória
-        # Consulta com apenas 1 comando SQL e < 90 caracteres mantida em linha única
         for chunk in pd.read_sql(text(f"SELECT * FROM shop.{tabela}"), eng, chunksize=LOTE):
             linhas_lidas += len(chunk)
             nome_destino = f"ecommerce_{tabela}"

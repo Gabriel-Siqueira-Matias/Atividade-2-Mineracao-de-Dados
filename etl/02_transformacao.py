@@ -344,10 +344,7 @@ def atribui_canal_pedido(pedidos, dim_canal_db, sistema):
         raise ValueError(f"{sistema}: há pedidos com canal de origem ausente")
 
     # Realiza junção validando relação de muitos para um (many_to_one)
-    pedidos = pedidos.merge(
-        canais[['canal_chave', 'canal_sk']],
-        on='canal_chave', how='left', validate='many_to_one'
-    )
+    pedidos = pedidos.merge(canais[['canal_chave', 'canal_sk']], on='canal_chave', how='left', validate='many_to_one')
     if pedidos['canal_sk'].isna().any():
         desconhecidos = pedidos.loc[pedidos['canal_sk'].isna(), 'canal_origem'].unique().tolist()
         raise ValueError(f"{sistema}: canais não mapeados: {desconhecidos}")
@@ -488,8 +485,18 @@ def conforma_valores(qa):
 
     # Concatena os pedidos de ambos os sistemas em uma única estrutura fato temporária
     colunas_base = [
-        'id_origem', 'sistema_origem', 'cliente_sk', 'data_pedido_sk', 'data_entrega_sk',
-        'canal_sk', 'status_origem', 'qtd_itens', 'valor_mercadoria', 'valor_frete', 'valor_desconto', 'valor_total'
+        'id_origem',
+        'sistema_origem',
+        'cliente_sk',
+        'data_pedido_sk',
+        'data_entrega_sk',
+        'canal_sk',
+        'status_origem',
+        'qtd_itens',
+        'valor_mercadoria',
+        'valor_frete',
+        'valor_desconto',
+        'valor_total'
     ]
     fato = pd.concat([ped_leg[colunas_base], ped_eco[colunas_base]], ignore_index=True)
     
@@ -503,8 +510,18 @@ def conforma_valores(qa):
     fato = fato.merge(dim_status, left_on=['status_origem', 'sistema_origem'], right_on=['status_origem', 'sistema'], how='left')
 
     colunas_finais = [
-        'id_origem', 'sistema_origem', 'cliente_sk', 'data_pedido_sk', 'data_entrega_sk',
-        'canal_sk', 'status_sk', 'qtd_itens', 'valor_mercadoria', 'valor_frete', 'valor_desconto', 'valor_total'
+        'id_origem',
+        'sistema_origem',
+        'cliente_sk',
+        'data_pedido_sk',
+        'data_entrega_sk',
+        'canal_sk',
+        'status_sk',
+        'qtd_itens',
+        'valor_mercadoria',
+        'valor_frete',
+        'valor_desconto',
+        'valor_total'
     ]
     fato_final = fato[colunas_finais]
 

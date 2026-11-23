@@ -25,7 +25,7 @@ Os resultados observados durante a execução atual são distinguidos das audito
 | Indicador | Resultado |
 | :---- | :---- |
 | dim\_cliente / dim\_produto | 115.674 / 15.000 |
-| dim\_status / dim\_canal | 9 / 3 |
+| dim\_status / dim\_canal | 9 / 6 |
 | fato\_pedido / fato\_item\_pedido | 410.000 / 1.371.876 |
 | fato\_atendimento / fato\_avaliacao | 95.000 / 160.000 |
 | Pedidos recuperados por CPF | 4.290 / 4.290; 0 divergências |
@@ -352,9 +352,9 @@ Os resultados observados durante a execução atual são distinguidos das audito
 **Alternativas consideradas:**   
 **1\. Usar pedidos de todo o período ao calcular atributos.** Simplificaria agregações, mas faria as features conhecerem compras ocorridas após a data da previsão.   
 **2\. Construir uma linha por cliente elegível e limitar os atributos preditivos a eventos até 30/06/2025.** Preserva a cronologia exigida e separa as compras futuras para formar apenas o alvo.  
-**3\. Utilizar apenas características cadastrais atuais e todas as sugestões do professor, inclusive o canal predominante.** Seria simples, mas perderia comportamento transacional e poderia carregar informações pós-corte ou canal impreciso. 
+**3\. Utilizar apenas características cadastrais atuais e todas as sugestões do professor.** Seria simples, mas perderia comportamento transacional e poderia carregar informações pós-corte. 
 
-**Decisão:** Alternativa 2, implementada. Foram selecionadas 15 features históricas (10 sugestões aplicáveis \+ 5 adicionais). O grão é um cliente\_sk por linha; cliente\_sk e data\_corte ficam como metadados e alvo\_recompra\_90d como classe binária. Compras na janela futura definem exclusivamente o alvo. Não foi utilizado canal\_predominante, porque a dimensão de canais está simplificada em três registros e não comprova o canal real de cada pedido.
+**Decisão:** Alternativa 2, implementada. Foram selecionadas 15 features históricas (10 sugestões aplicáveis \+ 5 adicionais). O grão é um cliente\_sk por linha; cliente\_sk e data\_corte ficam como metadados e alvo\_recompra\_90d como classe binária. Compras na janela futura definem exclusivamente o alvo.
 
 **Justificativa:** Atributos históricos capturam recência, frequência, valor, variedade, regularidade, atendimento e satisfação, enquanto a separação temporal evita a forma explícita de vazamento por compra futura. As cinco features adicionais aumentam a variedade de hipóteses testadas sem depender de fontes novas. O corte é inclusivo (p.data\_pedido\_sk ≤ 30/06/2025).
 
@@ -380,7 +380,7 @@ Os resultados observados durante a execução atual são distinguidos das audito
 
 **As 15 features e suas regras**
 
-**O que se perde:** A ABT agrega transações em uma linha por consumidor e não reproduz cada evento individual. Exclui atributos derivados de compras posteriores ao corte e deixa fora 7.610 clientes sem pedido anterior, de modo que o modelo não representa “clientes novos” sem histórico. Onde não existe média ou intervalo observável, usa NULL, não zero. A exclusão de canal\_predominante abdica de uma informação potencialmente útil. Status e categorias do DW são fotografias atuais: caso tenham mudado depois de 30/06/2025, o código não possui versionamento que prove sua disponibilidade histórica.
+**O que se perde:** A ABT agrega transações em uma linha por consumidor e não reproduz cada evento individual. Exclui atributos derivados de compras posteriores ao corte e deixa fora 7.610 clientes sem pedido anterior, de modo que o modelo não representa “clientes novos” sem histórico. Onde não existe média ou intervalo observável, usa NULL, não zero. Status e categorias do DW são fotografias atuais: caso tenham mudado depois de 30/06/2025, o código não possui versionamento que prove sua disponibilidade histórica.
 
 **Registros afetados: 108.064/115.674 clientes** (93,42% da dimensão) formam a ABT; **7.610** (6,58%) ficam fora do grão elegível. São 108.064 linhas × 15 atributos preditivos, 2 metadados e 1 alvo \= **18 colunas** em cada CSV; taxa positiva 24.043/108.064 (22,25%). Não foi quantificada por atributo a quantidade específica de NULL no arquivo de 18 colunas.
 

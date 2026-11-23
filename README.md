@@ -169,8 +169,9 @@ docker compose exec -T etl python -u 05_exportar_orange.py
 
 `-T` desativa a alocação de terminal interativo; `-u` faz o Python exibir a saída sem buffer. O perfilamento pode ser executado separadamente, se necessário, com `docker compose exec -T etl python -u 00_perfilamento.py`. Ele não integra os seis comandos do automatizador.
 
-## 7. Automatizador `executar_pipeline.ps1`
+## 7. Automatizador
 
+O arquivo para execução automatizada das etapas é `executar_pipeline.ps1`.
 O script possui a flag opcional: `-ReconstruirDoZero`.
 
 ### 7.1 Modo normal (sem apagar volumes)
@@ -231,7 +232,7 @@ O arquivo `validacao_pipeline/referencia_pipeline.json` é versionado. Os novos 
 | `dw.dim_cliente` | 115.674 |
 | `dw.dim_produto` | 15.000 |
 | `dw.dim_status` | 9 |
-| `dw.dim_canal` | 3 |
+| `dw.dim_canal` | 6 |
 | `dw.fato_pedido` | 410.000 |
 | `dw.fato_item_pedido` | 1.371.876 |
 | `dw.fato_atendimento` | 95.000 |
